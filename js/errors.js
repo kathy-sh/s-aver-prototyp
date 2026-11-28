@@ -24,17 +24,17 @@ const ERR_NUM_IN_IMG=new Set(['400','401','402','403','404','408','409','413','4
 const ERRS={
   '400':{t:'Tomu jsme nerozuměli',p:'Požadavek k nám dorazil nějak pomíchaný, jako by ho psala kočka po klávesnici. Zkontrolujte, co jste vyplnili, a zkuste to znovu.',acts:['back','retry']},
   '401':{t:'Kdopak to klepe?',p:'Nejdřív se musíte přihlásit. Možná vám vypršelo přihlášení, protože jste byli chvíli pryč. Přihlaste se a vrátíme vás, kam jste mířili.',acts:['login']},
-  '402':{t:'Kasička je prázdná',p:'Na tuhle akci (třeba SMS nebo elektronický podpis) už nemáte kredity. Dobijte je a můžete pokračovat tam, kde jste přestali.',acts:['topup','back']},
-  '403':{t:'Tady nemáte co pohledávat',p:'Tahle část je jen pro pár vyvolených s jiným oprávněním. Pokud ji k práci opravdu potřebujete, požádejte administrátora o přístup.',acts:['back','home','ask']},
-  '404':{t:'Stránka vzala roha',p:'Hledali jsme ji všude, i pod stolem a za kávovarem. Nejspíš se přestěhovala, nebo ji někdo deaktivoval. Zkuste ji najít přes hledání.',acts:['back','home','search']},
-  '408':{t:'Čekali jsme tak dlouho, že nám vystydla káva',p:'Odpověď nepřišla včas. Může za to pomalé připojení, nebo jsme měli zrovna moc práce. Zkuste to prosím znovu.',acts:['retry','back']},
+  '402':{t:'Kasička je prázdná',p:'Tahle akce je placená a kasička zeje prázdnotou. Na SMS nebo elektronický podpis už nemáte kredity, případně čeká na zaplacení předplatné. Dobijte kredity a můžete pokračovat tam, kde jste přestali.',acts:['topup','back']},
+  '403':{t:'Tady nemáte co pohledávat',p:'Přihlášení jste v pořádku, jen sem vaše klíčenka nesahá. Tahle část je pro pár vyvolených s jiným oprávněním. Pokud ji k práci opravdu potřebujete, požádejte administrátora o přístup.',acts:['back','home','ask']},
+  '404':{t:'Stránka vzala roha',p:'Hledali jsme ji všude, i pod stolem a za kávovarem. Na téhle adrese nic není: možná je v odkazu překlep, stránka se přestěhovala, nebo záznam někdo deaktivoval. Zkuste ho najít přes hledání.',acts:['back','home','search']},
+  '408':{t:'Čekali jsme tak dlouho, že nám vystydla káva',p:'Váš požadavek k nám nedorazil celý včas, a tak jsme to vzdali. Nejčastěji za to může pomalé nebo přerušované připojení. Zkontrolujte internet a zkuste to znovu.',acts:['retry','back']},
   '409':{t:'Někdo byl rychlejší',p:'Mezitím tenhle záznam upravil někdo jiný. Aby se nic nepřepsalo, podívejte se na jeho změny a pak uložte ty svoje.',acts:['diff','back']},
   '413':{t:'Tohle se nám do dveří nevejde',p:'Soubor je moc velký. Nahrát jde nejvýš 25 MB. Zkuste ho zmenšit, zkomprimovat nebo rozdělit na menší části.',acts:['pick','back']},
-  '415':{t:'Chtěli jsme jablko, přišla hruška',p:'Tenhle typ souboru sem nepatří. Sem jde obrázek (JPG, PNG, WEBP), ne třeba PDF. Vyberte soubor správného typu.',acts:['pick','back']},
+  '415':{t:'Chtěli jsme jablko, přišla hruška',p:'Tenhle typ souboru tady neumíme přijmout. Třeba u fotky čekáme obrázek (JPG, PNG nebo WEBP), ne PDF. Vyberte soubor v povoleném formátu.',acts:['pick','back']},
   '423':{t:'Zamčeno na sedm západů',p:'Se záznamem teď nejde hýbat. Buď ho právě upravuje někdo jiný, nebo je uzavřený, například vyfakturovaný čas. Zkuste to později.',acts:['back','retry']},
-  '500':{t:'Omlouváme se, tohle je náš prů… ehm, chyba',p:'Něco se nám na serveru zadrhlo. O chybě už víme, hlášení nám přišlo automaticky. Nic z toho, co jste uložili, se neztratilo.',acts:['retry','home'],ref:true},
-  '501':{t:'Tohle ještě stavíme',p:'Na tuhle funkci se teprve chystáme. Lešení stojí, cihly jsou objednané. Brzy tu bude, slibujeme.',acts:['back','home']},
-  '503':{t:'Momentálně nejsme na příjmu',p:'Služba, kterou potřebujete (třeba AI asistent nebo generování PDF), si dala pauzu. Zbytek S-averu funguje, zkuste to za pár minut.',acts:['retry','home']}};
+  '500':{t:'Omlouváme se, tohle je náš prů… ehm, chyba',p:'Něco se nám na serveru zadrhlo a není to vaše vina. O chybě už víme, hlášení nám přišlo automaticky. Co jste uložili dřív, je v bezpečí; jen poslední krok možná bude potřeba zopakovat.',acts:['retry','home'],ref:true},
+  '501':{t:'Tohle ještě stavíme',p:'Tuhle funkci systém zatím neumí. Lešení stojí, cihly jsou objednané a na zbytek se pracuje. Do té doby použijte jinou cestu, nebo se vraťte později.',acts:['back','home']},
+  '503':{t:'Momentálně nejsme na příjmu',p:'Služba, kterou potřebujete (třeba AI asistent nebo generování PDF), je dočasně nedostupná: buď je přetížená, nebo zrovna probíhá údržba. Zbytek S-averu funguje, zkuste to za pár minut.',acts:['retry','home']}};
 function viewError(k){if(!ERRS[k])k='404';const e=ERRS[k];
   const A={back:`<button class="btn" data-a="errback">${ic('arrow-left-2','s16')}Zpět</button>`,home:`<a class="btn" href="#/prehled">${ic('home-2','s16')}Na Přehled</a>`,search:`<button class="btn pri" data-a="errsearch">${ic('search-normal','s16')}Hledat</button>`,
     ask:`<button class="btn pri" data-a="errask">${ic('sms','s16')}Požádat o přístup</button>`,retry:`<button class="btn pri" data-a="errretry">${ic('refresh','s16')}Zkusit znovu</button>`,login:`<button class="btn pri" data-a="logout">${ic('login','s16')}Přihlásit se</button>`,
