@@ -1,10 +1,9 @@
 // Chybové a stavové stránky (návrh 28. 11. 2026, jen v prototypu). Sada podle uživatelky:
-// 201, 400, 401, 402, 403, 404, 408, 409, 413, 415, 423, 500, 501, 503.
+// 400, 401, 402, 403, 404, 408, 409, 413, 415, 423, 500, 501, 503.
 // Tón: vtipně, ale srozumitelně. Vždy říct, co se stalo, a nabídnout další krok. Ukázka: menu účtu > Ukázka chybových stránek.
 
 const EA=(body)=>`<svg viewBox="0 0 160 120" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const ERR_ART={
-  '201':EA(`<circle cx="80" cy="62" r="40" fill="#e3f4f5"/><path d="M62 62l12 12 24-26" stroke="#237a84" stroke-width="7"/><path d="M28 30l6 6M132 30l-6 6M24 84h8M128 84h8M80 10v8" stroke="#e94970" stroke-width="4"/>`),
   '400':EA(`<rect x="40" y="28" width="80" height="64" rx="8" fill="#e3f4f5" stroke="#224f5d" stroke-width="3"/><path d="M54 48h26M54 60h44M54 72h18" stroke="#99999e" stroke-width="4"/><path d="M96 44l14 14M110 44L96 58" stroke="#e94970" stroke-width="5"/><path d="M58 104c6-6 12 6 18 0s12 6 18 0 12 6 18 0" stroke="#41acb6" stroke-width="3"/>`),
   '401':EA(`<rect x="44" y="20" width="56" height="88" rx="6" fill="#e3f4f5" stroke="#224f5d" stroke-width="3"/><circle cx="88" cy="66" r="4" fill="#224f5d"/><path d="M112 44c8 0 14 6 14 12s-4 9-8 11-4 5-4 9" stroke="#41acb6" stroke-width="5"/><circle cx="114" cy="88" r="3.5" fill="#41acb6"/>`),
   '402':EA(`<ellipse cx="80" cy="70" rx="40" ry="30" fill="#fde9ee" stroke="#e94970" stroke-width="3"/><path d="M66 42h28" stroke="#224f5d" stroke-width="5"/><circle cx="66" cy="66" r="3" fill="#224f5d"/><path d="M116 62l12-4M44 92l-6 10M114 94l6 8" stroke="#e94970" stroke-width="3"/><path d="M80 14v14" stroke="#99999e" stroke-width="3" stroke-dasharray="2 5"/>`),
@@ -18,8 +17,9 @@ const ERR_ART={
   '500':EA(`<rect x="40" y="36" width="64" height="64" rx="8" fill="#e3f4f5" stroke="#224f5d" stroke-width="3"/><path d="M40 58h64M40 80h64" stroke="#224f5d" stroke-width="3"/><circle cx="52" cy="47" r="3" fill="#e94970"/><circle cx="52" cy="69" r="3" fill="#41acb6"/><circle cx="52" cy="91" r="3" fill="#41acb6"/><path d="M64 26c-4-6 4-8 0-14M78 26c-4-6 4-8 0-14M92 26c-4-6 4-8 0-14" stroke="#99999e" stroke-width="3"/><rect x="118" y="56" width="16" height="44" rx="6" fill="#e94970"/><path d="M122 56v-8h8v8M130 50h8" stroke="#224f5d" stroke-width="3"/>`),
   '501':EA(`<path d="M40 100l20-60h40l20 60z" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><path d="M52 76h56M46 92h68" stroke="#b45309" stroke-width="5"/><path d="M30 104h100" stroke="#224f5d" stroke-width="3"/><path d="M80 40V20M72 24h16" stroke="#224f5d" stroke-width="3"/>`),
   '503':EA(`<path d="M30 60h26M104 60h26" stroke="#224f5d" stroke-width="5"/><rect x="56" y="46" width="16" height="28" rx="4" fill="#e3f4f5" stroke="#224f5d" stroke-width="3"/><path d="M72 52h8M72 68h8" stroke="#224f5d" stroke-width="3"/><rect x="88" y="46" width="16" height="28" rx="4" fill="#e3f4f5" stroke="#224f5d" stroke-width="3"/><path d="M84 36l-4-8M84 84l-4 8" stroke="#e94970" stroke-width="3"/>`)};
+// Ilustrace od uživatelky (série „papírový maskot“, 28. 11. 2026). SVG v ERR_ART zůstávají jako záloha.
+const ERR_IMG=Object.fromEntries(['400','401','402','403','404','408','409','413','415','423','500','501','503'].map(k=>[k,'assets/img/chyba-'+k+'.png']));
 const ERRS={
-  '201':{t:'Ta-dá! Je to na světě',p:'Záznam je vytvořený a bezpečně uložený. Můžete se na něj rovnou podívat, nebo založit další.',acts:['open','another'],ok:true},
   '400':{t:'Tomu jsme nerozuměli',p:'Požadavek k nám dorazil nějak pomíchaný, jako by ho psala kočka po klávesnici. Zkontrolujte, co jste vyplnili, a zkuste to znovu.',acts:['back','retry']},
   '401':{t:'Kdopak to klepe?',p:'Nejdřív se musíte přihlásit. Možná vám vypršelo přihlášení, protože jste byli chvíli pryč. Přihlaste se a vrátíme vás, kam jste mířili.',acts:['login']},
   '402':{t:'Kasička je prázdná',p:'Na tuhle akci (třeba SMS nebo elektronický podpis) už nemáte kredity. Dobijte je a můžete pokračovat tam, kde jste přestali.',acts:['topup','back']},
@@ -36,14 +36,12 @@ const ERRS={
 function viewError(k){if(!ERRS[k])k='404';const e=ERRS[k];
   const A={back:`<button class="btn" data-a="errback">${ic('arrow-left-2','s16')}Zpět</button>`,home:`<a class="btn" href="#/prehled">${ic('home-2','s16')}Na Přehled</a>`,search:`<button class="btn pri" data-a="errsearch">${ic('search-normal','s16')}Hledat</button>`,
     ask:`<button class="btn pri" data-a="errask">${ic('sms','s16')}Požádat o přístup</button>`,retry:`<button class="btn pri" data-a="errretry">${ic('refresh','s16')}Zkusit znovu</button>`,login:`<button class="btn pri" data-a="logout">${ic('login','s16')}Přihlásit se</button>`,
-    topup:`<a class="btn pri" href="#/nastaveni/fakturace">${ic('wallet','s16')}Dobít kredity</a>`,diff:`<button class="btn pri" data-a="errdiff">${ic('eye','s16')}Zobrazit změny</button>`,pick:`<button class="btn pri" data-a="errpick">${ic('document-upload','s16')}Vybrat jiný soubor</button>`,
-    open:`<button class="btn pri" data-a="errback">${ic('eye','s16')}Otevřít záznam</button>`,another:`<button class="btn" data-a="erranother">${ic('add','s16')}Vytvořit další</button>`};
+    topup:`<a class="btn pri" href="#/nastaveni/fakturace">${ic('wallet','s16')}Dobít kredity</a>`,diff:`<button class="btn pri" data-a="errdiff">${ic('eye','s16')}Zobrazit změny</button>`,pick:`<button class="btn pri" data-a="errpick">${ic('document-upload','s16')}Vybrat jiný soubor</button>`};
   const others=Object.keys(ERRS).filter(x=>x!==k).map(x=>`<a class="set-chip" href="#/chyba/${x}">${x}</a>`).join('');
-  return {nav:'',html:`<div class="err-page"><div class="err-art">${ERR_ART[k]}</div><div class="err-code">${k}</div><h1 class="err-h">${e.t}</h1><p class="err-p">${e.p}</p><div class="err-acts">${e.acts.map(a=>A[a]).join('')}</div>${e.ref?`<p class="small mute" style="margin-top:16px">Kód pro podporu: ERR-${String(Date.now()).slice(-6)}</p>`:''}<div class="err-proto"><span class="small mute">Prototyp, další stránky:</span><div class="set-chips">${others}</div></div></div>`};}
+  return {nav:'',html:`<div class="err-page"><div class="err-art">${ERR_IMG[k]?`<img class="err-img" src="${ERR_IMG[k]}" alt="">`:ERR_ART[k]}</div><div class="err-code">${k}</div><h1 class="err-h">${e.t}</h1><p class="err-p">${e.p}</p><div class="err-acts">${e.acts.map(a=>A[a]).join('')}</div>${e.ref?`<p class="small mute" style="margin-top:16px">Kód pro podporu: ERR-${String(Date.now()).slice(-6)}</p>`:''}<div class="err-proto"><span class="small mute">Prototyp, další stránky:</span><div class="set-chips">${others}</div></div></div>`};}
 ACT.errback=()=>history.length>1?history.back():go('#/prehled');
 ACT.errretry=()=>{toast('Zkoušíme to znovu…');setTimeout(()=>go('#/prehled'),600);};
 ACT.errask=()=>toast('Žádost o přístup by odešla administrátorovi. V prototypu se nic neodesílá.');
 ACT.errsearch=()=>{const i=document.querySelector('.search input');if(i)i.focus();else toast('Hledání je nahoře v hlavičce');};
 ACT.errdiff=()=>toast('Tady by se ukázalo porovnání: vaše verze vedle té uložené.');
 ACT.errpick=()=>toast('Tady by se otevřel výběr souboru.');
-ACT.erranother=()=>go('#/prehled');

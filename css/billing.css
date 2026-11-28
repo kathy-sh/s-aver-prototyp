@@ -78,3 +78,4 @@
 @media (max-width:599px){.err-page{margin:24px auto}.err-art svg{width:192px;height:144px}.err-code{font-size:48px;line-height:56px}.err-h{font-size:20px;line-height:28px}}
 .err-proto .set-chip{display:inline-flex;align-items:center;text-decoration:none}
 .acc-who{display:flex;align-items:center;gap:8px;width:100%}.acc-who.on{background:var(--n50)}
+.err-img{display:block;width:min(520px,100%);height:auto;margin-bottom:-24px}
