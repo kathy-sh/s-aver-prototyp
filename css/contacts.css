@@ -67,3 +67,13 @@
 .pick-r input[type=radio]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--teal-a)}
 .tbl td .chip{max-width:120px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle;line-height:24px}
 .tbl.frozen td:nth-child(2),.tbl td:nth-child(2):has(> .row.med){white-space:normal;max-width:200px}
+.inp-locked{display:flex;align-items:center;justify-content:space-between;background:var(--n100);color:var(--n500);cursor:not-allowed}
+
+/* Hlavička kontaktu na mobilu: vztahy, správci a štítky sbalené */
+.cs-tog{display:none}
+@media (max-width:599px){
+  .cs-tog{display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;padding:8px 16px;min-height:40px;border:1px solid var(--n200);border-radius:8px;background:#fff;font:500 14px/20px Poppins;color:var(--n900);cursor:pointer}
+  .c-sum.open .cs-tog .ic:last-child{transform:rotate(180deg)}
+  .c-sum:not(.open) .cs-more{display:none!important}
+  .c-sum.open .cs-more{display:grid!important;margin-top:16px}
+}
