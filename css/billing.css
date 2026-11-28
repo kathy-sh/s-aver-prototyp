@@ -82,3 +82,9 @@
 /* Text jen pro čtečky obrazovky (číslo chyby je v ilustraci) */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .err-code.sr-only+.err-h{margin-top:32px}
+/* Chybové stránky: obrázek i text na střed, text na desktopu širší (28. 11.) */
+.err-page{max-width:720px}
+.err-art{width:100%;display:flex;justify-content:center}
+.err-img{margin-left:auto;margin-right:auto;width:min(560px,100%)}
+.err-p{max-width:640px;margin-left:auto;margin-right:auto}
+.err-proto .set-chips{justify-content:center}
