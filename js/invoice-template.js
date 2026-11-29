@@ -13,25 +13,37 @@ const iNum=n=>String(n).replace('.',',');
 
 // Částky na faktuře s haléři (zvyk českých faktur)
 const iKc=n=>(Math.round(n*100)/100).toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' Kč';
-// Jednoduchá šablona (styl jednoduchých fakturačních aplikací): bílý papír, výrazné číslo, dodavatel a odběratel vedle sebe,
-// platba a data, tenké linky, jeden barevný akcent (částka k úhradě). Logo a název nahoře jen když ho klient CRM zapne.
-function iTemplate(i){const o=orgS(),c=contact(i.contact),T=iTot(i),vr=i.vat!=null?i.vat:iVatRate(),u=user(i.by)||me();
+// Šablona 1:1 podle Figmy 1660:55185 (29. 11. 2026). Rozměry, písmo a rozestupy odpovídají rámečku ve Figmě:
+// A4 794 × 1123, okraje 48/48/32, mezi bloky 40. Linky jsou samostatné prvky se zaoblenými konci.
+// Celkem k úhradě je na dvou řádcích (popisek, pod ním částka), aby se vešly i miliony.
+// QR Platba ve vlastním sloupci vedle platebních údajů (výška bloku se nemění).
+// Logo (monogram) před názvem dodavatele jen když ho klient zapne v Nastavení.
+function iTemplate(i){const o=orgS(),c=contact(i.contact),T=iTot(i),vr=i.vat!=null?i.vat:iVatRate();
   const addr=c&&((c.addresses||[]).find(a=>a.def)||(c.addresses||[])[0]);const vs=i.no?i.no.replace(/\D/g,''):'—';
   const ln=a=>a.filter(Boolean).map(x=>`<div>${x}</div>`).join('');
-  const kv=(l,v,b)=>`<div class="ivp-kv"><span>${l}</span><span class="${b?'b':''}">${v}</span></div>`;
-  const logo=pv('org','invLogo',false);
+  const party=(lab,name,lines,ids)=>`<div class="ivp-party"><div class="ivp-lab">${lab}</div><div class="ivp-name">${name}</div><div>${ln(lines)}</div>${ids.some(Boolean)?`<div class="ivp-ids">${ln(ids)}</div>`:''}</div>`;
+  const logo=pv('org','invLogo',false),note=pv('org','invNote','')||'Děkujeme za spolupráci.';
+  const dates=[['Datum vystavení',i.issued],['Datum splatnosti',i.due],...(vr?[['Datum zdanitelného plnění (DUZP)',i.issued]]:[])];
+  // Položka: název tučně, text za pomlčkou jako popis pod ním (např. „Projekt – úkol“)
+  const item=x=>{const k=x.d?-1:String(x.t).indexOf(' – ');const t=k>0?x.t.slice(0,k):x.t,sub=x.d||(k>0?x.t.slice(k+3):'');
+    return `<tr><td><div class="ivp-it">${esc(t)}</div>${sub?`<div class="ivp-sub">${esc(sub)}</div>`:''}</td><td class="r">${iNum(x.q)} ${x.u}</td><td class="r">${iKc(x.p)}</td>${vr?`<td class="r">${vr} %</td>`:''}<td class="r">${iKc(x.q*x.p)}</td></tr>`;};
+  const row=(l,v)=>`<div class="ivp-row"><span>${l}</span><span>${v}</span></div>`;
   return `<article class="ivp" aria-label="Faktura ${esc(iNo(i))}">
-  ${logo?`<div class="ivp-logo"><span class="ivp-mono">${esc(iMono(o.name))}</span>${esc(o.name||'')}</div>`:''}
-  <header class="ivp-head"><h2 class="ivp-no">Faktura ${esc(i.no||'(koncept)')}</h2><div class="ivp-kind">${vr?'Daňový doklad':'Nejsme plátci DPH'}</div></header>
-  <section class="ivp-parties"><div><div class="ivp-lab">Dodavatel</div><div class="ivp-name">${esc(o.name||'')}</div>${ln([esc(o.street||''),esc(((o.zip||'')+' '+(o.city||'')).trim())])}<div class="ivp-ids">${o.ico?'IČO: '+esc(o.ico):''}${o.dic?'<br>DIČ: '+esc(o.dic):''}</div></div>
-    <div><div class="ivp-lab">Odběratel</div><div class="ivp-name">${c?esc(c.name):'—'}</div>${ln([addr?esc(addr.street||''):'',addr?esc(((addr.zip||'')+' '+(addr.city||'')).trim()):''])}<div class="ivp-ids">${c&&c.ico?'IČO: '+esc(c.ico):''}${c&&c.dic?'<br>DIČ: '+esc(c.dic):''}</div></div></section>
-  <section class="ivp-info"><div>${kv('Bankovní účet',esc(pv('org','invBank','2900123456/2010')),1)}${kv('Variabilní symbol',vs,1)}${kv('Způsob platby','Převodem')}</div>
-    <div>${kv('Datum vystavení',i.issued?fmt(i.issued):'—')}${vr?kv('Datum zdanitelného plnění',i.issued?fmt(i.issued):'—'):''}${kv('Datum splatnosti',i.due?fmt(i.due):'—',1)}</div></section>
-  <table class="ivp-items"><thead><tr><th>Položka</th><th class="r">Množství</th><th class="r">Cena za jedn.</th>${vr?'<th class="r">DPH</th>':''}<th class="r">Celkem</th></tr></thead><tbody>${i.items.map(x=>`<tr><td>${esc(x.t)}</td><td class="r">${iNum(x.q)} ${x.u}</td><td class="r">${iKc(x.p)}</td>${vr?`<td class="r">${vr} %</td>`:''}<td class="r">${iKc(x.q*x.p)}</td></tr>`).join('')}</tbody></table>
-  <section class="ivp-sum">${vr?kv('Celkem bez DPH',iKc(T.base))+kv(`DPH ${vr} %`,iKc(T.vat)):''}<div class="ivp-grand"><span>Celkem k úhradě</span><b>${iKc(T.total)}</b></div></section>
-  <section class="ivp-bottom"><div class="ivp-qr">${iQr(vs+T.total)}<div><b>QR Platba</b><br>Naskenujte v aplikaci své banky.</div></div><div class="ivp-by">Vystavil${u&&u.g==='m'?'':'a'}: ${esc(u?u.name:'')}${o.mail?'<br>'+esc(o.mail):''}${o.phone?'<br>'+esc(o.phone):''}</div></section>
-  ${pv('org','invNote','')?`<p class="ivp-note">${esc(pv('org','invNote',''))}</p>`:''}
+  <header class="ivp-head"><div class="ivp-top"><div class="ivp-from">${logo?`<span class="ivp-mono">${esc(iMono(o.name))}</span>`:''}${esc(o.name||'')}</div><h2 class="ivp-no">Faktura<span>${esc(i.no||'(koncept)')}</span></h2></div><div class="ivp-rule"></div></header>
+  <section class="ivp-parties">${party('Dodavatel',esc(o.name||''),[esc(o.street||''),esc(((o.zip||'')+' '+(o.city||'')).trim())],[o.ico?'IČO: '+esc(o.ico):'',o.dic?'DIČ: '+esc(o.dic):''])}
+    ${party('Odběratel',c?esc(c.name):'—',[addr?esc(addr.street||''):'',addr?esc(((addr.zip||'')+' '+(addr.city||'')).trim()):''],[c&&c.ico?'IČO: '+esc(c.ico):'',c&&c.dic?'DIČ: '+esc(c.dic):''])}</section>
+  <section class="ivp-dates">${dates.map(([l,d],k)=>`${k?'<i class="ivp-vline"></i>':''}<div class="ivp-date"><div class="ivp-dl">${l}</div><div class="ivp-dv">${d?fmt(d):'—'}</div></div>`).join('')}</section>
+  <table class="ivp-items"><thead><tr><th>Položka</th><th class="r">Množství</th><th class="r">Cena / MJ</th>${vr?'<th class="r">DPH</th>':''}<th class="r">Celkem${vr?' bez DPH':''}</th></tr></thead><tbody>${i.items.map(item).join('')}</tbody></table>
+  <section class="ivp-pay"><div class="ivp-paybox"><div class="ivp-bank"><div class="ivp-lab">Platební údaje</div><div class="ivp-name">Bankovní převod</div>${row('Číslo účtu:',esc(pv('org','invBank','2900123456/2010')))}${row('Variabilní symbol:',vs)}</div>
+    <figure class="ivp-qr">${iQr(vs+T.total)}<figcaption>QR Platba</figcaption></figure></div>
+    <i class="ivp-sep"></i>
+    <div class="ivp-sum">${vr?row('Základ daně',iKc(T.base))+row(`DPH ${vr} %`,iKc(T.vat))+'<i class="ivp-hline"></i>':''}<div class="ivp-grand"><span>Celkem k úhradě</span><b>${iKc(T.total)}</b></div></div></section>
+  <p class="ivp-note">${esc(note)}</p>
+  <footer class="ivp-foot"><i class="ivp-hline"></i><div class="ivp-ft"><span>${esc(o.name||'')}${o.ico?'  ·  IČO '+esc(o.ico):''}</span><span>${vr?'Daňový doklad':'Nejsme plátci DPH'}  ·  Strana <span class="ivp-pg">1 / 1</span></span></div></footer>
 </article>`;}
+// Počet stran A4 podle skutečné výšky. Patička je na konci poslední strany, proto „Strana n / n“.
+const iPages=()=>document.querySelectorAll('.ivp').forEach(a=>{const n=Math.max(1,Math.ceil((a.offsetHeight-2)/1123)),e=a.querySelector('.ivp-pg');const t=n+' / '+n;if(e&&e.textContent!==t)e.textContent=t;});
+new MutationObserver(()=>{if(document.querySelector('.ivp'))requestAnimationFrame(iPages);}).observe(document.body,{childList:true,subtree:true});
 
 // PDF: tisk jen šablony (v prohlížeči „Uložit jako PDF“)
 ACT.ipdf=el=>{const i=inv(el.dataset.id);document.body.classList.add('iv-printing');toast(`Faktura ${i.no}: v okně tisku zvolte „Uložit jako PDF“`);setTimeout(()=>{try{window.print();}catch(e){}document.body.classList.remove('iv-printing');},50);};
@@ -54,7 +66,7 @@ function iSendDlg(i,fresh){const c=contact(i.contact),o=orgS(),re=!!i.sent;
 
 // Nastavení > Vydané faktury: vzhled faktury a e-mail s fakturou
 {const base=SBODY.faktury;SBODY.faktury=()=>base()
-  +sCard('Vzhled faktury',`${swRow('org','invLogo','Logo a název firmy nahoře na faktuře','Vypnuto: čistá faktura bez hlavičky. Zapněte, když o to klient stojí. Logo se bere z Profilu organizace.',false)}<div class="grid g2" style="margin-top:16px">${sInp('org','invNote','Text na faktuře','','text','Např. zápis v obchodním rejstříku nebo poděkování.')}</div>`)
+  +sCard('Vzhled faktury',`${swRow('org','invLogo','Logo před názvem firmy na faktuře','Vypnuto: nahoře jen název firmy. Logo se bere z Profilu organizace.',false)}<div class="grid g2" style="margin-top:16px">${sInp('org','invNote','Text na faktuře','','text','Nevyplněno: „Děkujeme za spolupráci.“ Nebo např. zápis v obchodním rejstříku.')}</div>`)
   +sCard('E-mail s fakturou',`<div class="grid g2">${sInp('org','invCc','Posílat kopii na','','email','Např. účetní.')}</div><div class="field" style="margin-top:16px"><label for="s-invMail">Text e-mailu</label><textarea class="inp" id="s-invMail" rows="9" data-a="sset" data-on="change" data-s="org" data-k="invMail">${esc(pv('org','invMail','')||I_MAIL_DEF)}</textarea><div class="small mute set-hint">Doplní se: {cislo}, {castka}, {splatnost}, {ucet}, {vs}, {jmeno}, {firma}.</div></div><div class="field" style="margin-top:16px"><label for="s-invRemindText">Text upomínky</label><textarea class="inp" id="s-invRemindText" rows="8" data-a="sset" data-on="change" data-s="org" data-k="invRemindText">${esc(pv('org','invRemindText','')||I_REMIND_DEF)}</textarea></div>${swRow('org','invIsdoc','Přikládat ISDOC','Strojově čitelná faktura pro účetnictví odběratele.',true)}`);}
 
 // ---------- Náhled faktury: celá faktura přes celou obrazovku ----------
