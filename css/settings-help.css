@@ -155,6 +155,6 @@ body:has(.wp-tmr) .sc-win{height:min(600px,calc(100vh - 184px))}
 .sc-comp:focus-within{border-color:var(--teal-a)}
 .sc-comp textarea{flex:1;min-height:32px;max-height:120px;padding:4px 0;border:0;outline:0;resize:none;background:none;font-size:14px;line-height:24px}
 .sc-send{width:32px;padding:0}
-.sc-note{font-size:12px;line-height:16px;color:var(--n500)}
+
 .hp-sup .btn+.btn{margin-left:-8px}
 @media (max-width:599px){#sc,body:has(.wp-tmr) #sc{right:16px;bottom:16px}body:has(.page-head .acts>.btn.fab) #sc{bottom:88px}body:has(.foot):has(.page-head .acts>.btn.fab) #sc{bottom:136px}body:has(.foot):not(:has(.page-head .acts>.btn.fab)) #sc{bottom:64px}body:has(.form-foot) #sc{bottom:80px}#sc:has(.sc-win){inset:0}.sc-win,body:has(.wp-tmr) .sc-win{width:100%;height:100%;border-radius:0}}
