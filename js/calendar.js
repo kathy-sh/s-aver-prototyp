@@ -88,7 +88,7 @@ function viewCalendar(view){cdSeedEvents();if(!VIEWS.some(v=>v[0]===view))view='
   return {nav:'kalendar',html:calHead(view)+body,foot,after:()=>{if(UI._fcal){const i=document.getElementById('calq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}UI._fcal=false;}}};}
 
 function evForm(e){const isNew=!e.id;const s=calUi();const d=e.date||s.date;const tm=v=>`${pad2(mins(v)/60|0)}:${pad2(mins(v)%60)}`;
-  modal(`<h2>${isNew?'Přidat událost':'Upravit událost'}</h2><div class="stack" style="margin-top:16px"><div class="field"><label for="et">Název *</label><input class="inp" id="et" value="${esc(e.title||'')}"><div class="err-t" id="ete"></div></div><div class="grid g2"><div class="field"><label for="ey">Typ</label><select class="inp" id="ey">${Object.keys(EV_TYPES).map(x=>`<option ${x===(e.type||'Schůzka')?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label for="ed">Datum</label><input type="date" class="inp" id="ed" value="${d}"></div><div class="field"><label for="es">Od</label><input type="time" class="inp" id="es" value="${tm(e.start||'9:00')}"></div><div class="field"><label for="ee">Do</label><input type="time" class="inp" id="ee" value="${tm(e.end||'10:00')}"></div><div class="field"><label for="ew">Pro koho</label><select class="inp" id="ew">${userOpts((e.who&&e.who[0])||ME)}</select></div><div class="field"><label for="ec">Kontakt</label><select class="inp" id="ec" data-combo><option value="">Bez kontaktu</option>${DB.contacts.filter(c=>c.active).sort((a,b)=>csSort(a.name,b.name)).map(c=>`<option value="${c.id}" ${c.id===e.contact?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div><div class="field"><label for="ep">Kde</label><input class="inp" id="ep" value="${esc(e.place||'')}"></div></div><div class="ft"><button class="btn" data-close>Zrušit</button><button class="btn pri" id="eg">${isNew?'Přidat':'Uložit'}</button></div>`);
+  modal(`<h2>${isNew?'Přidat událost':'Upravit událost'}</h2><div class="stack" style="margin-top:16px"><div class="field"><label for="et">Název *</label><input class="inp" id="et" value="${esc(e.title||'')}"><div class="err-t" id="ete"></div></div><div class="grid g2"><div class="field"><label for="ey">Typ</label><select class="inp" id="ey">${Object.keys(EV_TYPES).map(x=>`<option ${x===(e.type||'Schůzka')?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label for="ed">Datum</label><input type="date" class="inp" id="ed" value="${d}"></div><div class="field"><label for="es">Od</label><input type="time" class="inp" id="es" value="${tm(e.start||'9:00')}"></div><div class="field"><label for="ee">Do</label><input type="time" class="inp" id="ee" value="${tm(e.end||'10:00')}"></div><div class="field"><label for="ew">Pro koho</label><select class="inp" id="ew">${userOpts((e.who&&e.who[0])||ME)}</select></div><div class="field"><label for="ec">Kontakt</label><select class="inp" id="ec" data-combo data-ph="Hledat osobu nebo organizaci"><option value="">Bez kontaktu</option>${DB.contacts.filter(c=>c.active).sort((a,b)=>csSort(a.name,b.name)).map(c=>`<option value="${c.id}" ${c.id===e.contact?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div><div class="field"><label for="ep">Kde</label><input class="inp" id="ep" value="${esc(e.place||'')}"></div></div><div class="ft"><button class="btn" data-close>Zrušit</button><button class="btn pri" id="eg">${isNew?'Přidat':'Uložit'}</button></div>`);
   document.getElementById('eg').onclick=()=>{const t=document.getElementById('et'),st=document.getElementById('es').value,en=document.getElementById('ee').value;if(!t.value.trim()){t.classList.add('err');document.getElementById('ete').textContent='Vyplňte název.';t.focus();return;}if(!st||!en||mins(en)<=mins(st)){document.getElementById('ee').classList.add('err');toast('Konec musí být po začátku','','err');return;}
     const v={title:t.value.trim(),type:document.getElementById('ey').value,date:document.getElementById('ed').value,start:toT(mins(st)),end:toT(mins(en)),contact:document.getElementById('ec').value||null,place:document.getElementById('ep').value.trim()};const w=document.getElementById('ew').value;
     if(isNew){events().push({id:'e'+Date.now(),status:'Naplánovaná',who:[w],...v});toast('Událost je přidaná');}else{Object.assign(e,v);e.who=[w,...e.who.filter(x=>x!==w&&x!==e.who[0])];toast('Změny jsou uložené');}
@@ -133,16 +133,46 @@ document.addEventListener('dragend',()=>{dragEv=null;document.querySelectorAll('
 
 // „+3 další“, „+5 dalších“
 const k_dalsi=n=>n>=5?'dalších':'další';
-// Výběr kontaktu ze stovek záznamů: select[data-combo] dostane pole s našeptáváním (datalist). Hodnotu dál nese skrytý select.
-function k_combo(sel){if(sel.dataset.cmb)return;sel.dataset.cmb=1;const opts=[...sel.options],did='k_dl'+Math.random().toString(36).slice(2,8);
-  const dl=document.createElement('datalist');dl.id=did;dl.innerHTML=opts.filter(o=>o.value).map(o=>'<option value="'+esc(o.text)+'"></option>').join('');
-  const inp=document.createElement('input');inp.className='inp k-combo';inp.setAttribute('list',did);inp.autocomplete='off';
-  inp.placeholder=opts[0]&&!opts[0].value?opts[0].text+' – začněte psát':'Začněte psát';inp.value=sel.value&&sel.selectedOptions[0]?sel.selectedOptions[0].text:'';
-  const lab=sel.id&&document.querySelector('label[for="'+sel.id+'"]')||sel.closest('.field')&&sel.closest('.field').querySelector('label');inp.setAttribute('aria-label',lab?lab.textContent.replace('*','').trim():'Kontakt');
-  if(lab)lab.addEventListener('click',()=>inp.focus());
-  sel.hidden=true;sel.after(inp,dl);
-  const find=()=>opts.find(o=>o.value&&o.text===inp.value.trim());
-  const sync=()=>{const o=find();const v=o?o.value:'';if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));}};
-  inp.addEventListener('input',()=>{if(find()||!inp.value.trim())sync();});
-  inp.addEventListener('change',()=>{if(!find())inp.value='';sync();});}
+// Pole s našeptáváním (29. 11. 2026), vzhled podle designového systému místo nativního datalistu.
+// select[data-combo] zůstává skrytý a nese hodnotu; nad ním je pole .cmb s rozbalovacím seznamem (popover: bílá, zaoblení 8, Soft Overlay Shadow).
+// Hledá bez diakritiky v názvu i v doplňujícím textu (data-sub), shodu zvýrazní. Šipky nahoru/dolů, Enter vybere, Esc zavře.
+// data-ph = zástupný text pole. První prázdná volba (např. „Bez kontaktu“) je v seznamu jako první šedá položka.
+const CMB_MAX=60;
+function k_combo(sel){if(sel.dataset.cmb)return;sel.dataset.cmb=1;
+  const opts=[...sel.options].map(o=>({v:o.value,t:o.text,sub:o.dataset.sub||'',n:normStr(o.text+' '+(o.dataset.sub||''))}));
+  const none=opts.find(o=>!o.v),items=opts.filter(o=>o.v),uid='cmb'+Math.random().toString(36).slice(2,8);
+  const lab=sel.id&&document.querySelector('label[for="'+sel.id+'"]')||sel.closest('.field')&&sel.closest('.field').querySelector('label');
+  const box=document.createElement('div');box.className='cmb';
+  box.innerHTML=`<input class="inp cmb-in" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${uid}" autocomplete="off" spellcheck="false" placeholder="${esc(sel.dataset.ph||'Začněte psát')}"><button type="button" class="cmb-x" tabindex="-1" aria-label="Vymazat výběr" hidden>${ic('close','s16')}</button><span class="cmb-ar" aria-hidden="true">${ic('arrow-down','s16')}</span>`;
+  const inp=box.querySelector('input'),clr=box.querySelector('.cmb-x');if(lab){inp.setAttribute('aria-label',lab.textContent.replace('*','').trim());if(sel.id){inp.id=sel.id+'-q';lab.htmlFor=inp.id;}}
+  sel.hidden=true;sel.after(box);
+  const pop=document.createElement('div');pop.className='cmb-pop';pop.id=uid;pop.setAttribute('role','listbox');pop.hidden=true;document.body.appendChild(pop);
+  let list=[],act=-1;
+  const cur=()=>opts.find(o=>o.v===sel.value&&o.v);
+  const show=()=>{const c=cur();inp.value=c?c.t:'';clr.hidden=!c;box.classList.toggle('has',!!c);};
+  const hl=(s,q)=>{if(!q)return esc(s);const i=normStr(s).indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length));};
+  const place=()=>{const r=inp.getBoundingClientRect(),below=innerHeight-r.bottom-16,h=Math.min(pop.scrollHeight,320);pop.style.left=r.left+'px';pop.style.width=r.width+'px';
+    if(below<h&&r.top>below){pop.style.top='';pop.style.bottom=(innerHeight-r.top+4)+'px';}else{pop.style.bottom='';pop.style.top=(r.bottom+4)+'px';}};
+  const paint=()=>{const q=normStr(inp.value.trim()),c=cur(),typed=q&&!(c&&inp.value===c.t);const qq=typed?q:'';
+    list=(qq?items.filter(o=>o.n.includes(qq)):items);const more=list.length>CMB_MAX;list=list.slice(0,CMB_MAX);if(!qq&&none)list=[none,...list];
+    act=Math.max(0,list.findIndex(o=>c?o.v===c.v:!o.v));if(qq)act=list.length?0:-1;
+    pop.innerHTML=list.length?list.map((o,i)=>`<div class="cmb-it${o.v?'':' none'}${i===act?' act':''}" role="option" id="${uid}-${i}" data-i="${i}" aria-selected="${c?o.v===c.v:!o.v}"><span class="cmb-t"><span>${hl(o.t,qq)}</span>${o.sub?`<span class="cmb-sub">${hl(o.sub,qq)}</span>`:''}</span>${(c?o.v===c.v:!o.v)?ic('tick-circle','s16'):''}</div>`).join('')+(more?`<div class="cmb-more">Zobrazeno prvních ${CMB_MAX}. Zpřesněte hledání.</div>`:'')
+      :`<div class="cmb-empty">Nic nenalezeno</div>`;
+    inp.setAttribute('aria-activedescendant',act>=0?uid+'-'+act:'');place();const a=pop.querySelector('.act');if(a)a.scrollIntoView({block:'nearest'});};
+  const open=()=>{if(!pop.hidden)return;pop.hidden=false;box.classList.add('open');inp.setAttribute('aria-expanded','true');paint();};
+  const close=()=>{pop.hidden=true;box.classList.remove('open');inp.setAttribute('aria-expanded','false');};
+  const pick=o=>{const v=o?o.v:'';if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));}show();close();};
+  const move=d=>{if(pop.hidden){open();return;}if(!list.length)return;act=(act+d+list.length)%list.length;pop.querySelectorAll('.cmb-it').forEach((e,i)=>e.classList.toggle('act',i===act));inp.setAttribute('aria-activedescendant',uid+'-'+act);pop.querySelector('.act').scrollIntoView({block:'nearest'});};
+  inp.addEventListener('focus',()=>{inp.select();open();});inp.addEventListener('click',open);
+  inp.addEventListener('input',()=>{if(pop.hidden)open();else paint();});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1);}else if(e.key==='ArrowUp'){e.preventDefault();move(-1);}
+    else if(e.key==='Enter'){if(!pop.hidden){e.preventDefault();if(act>=0&&list[act])pick(list[act]);}}else if(e.key==='Escape'&&!pop.hidden){e.preventDefault();e.stopPropagation();show();close();}else if(e.key==='Tab'&&!pop.hidden){if(inp.value.trim()&&act>=0&&list[act]&&normStr(inp.value.trim())!==normStr((cur()||{}).t))pick(list[act]);else{show();close();}}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===inp)return;if(!inp.value.trim())pick(none||null);else{show();}close();},120));
+  pop.addEventListener('mousedown',e=>{e.preventDefault();const it=e.target.closest('.cmb-it');if(it)pick(list[+it.dataset.i]);});
+  clr.addEventListener('mousedown',e=>{e.preventDefault();pick(none||null);inp.focus();});
+  box.querySelector('.cmb-ar').addEventListener('mousedown',e=>{e.preventDefault();if(pop.hidden)inp.focus();else close();});
+  const rp=()=>{if(!pop.hidden)place();};addEventListener('resize',rp);document.addEventListener('scroll',rp,true);
+  // Úklid, když pole zmizí (zavření okna, překreslení stránky)
+  const mo=new MutationObserver(()=>{if(!document.body.contains(box)){pop.remove();mo.disconnect();removeEventListener('resize',rp);document.removeEventListener('scroll',rp,true);}});mo.observe(document.body,{childList:true,subtree:true});
+  sel.addEventListener('change',show);show();}
 new MutationObserver(()=>document.querySelectorAll('select[data-combo]:not([data-cmb])').forEach(k_combo)).observe(document.body,{childList:true,subtree:true});

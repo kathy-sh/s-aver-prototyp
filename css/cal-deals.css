@@ -175,7 +175,25 @@ button.dl-step.done:hover{background:#cfe9eb}
 /* 6. kolo: drobnosti po uživatelské revizi */
 .k-empty{margin-top:8px;padding:16px 8px;border:1px dashed var(--n200);border-radius:8px;text-align:center;font-size:12px;line-height:16px;color:var(--n500)}
 .wtop-l{white-space:nowrap;font-size:10px}
-.k-combo::-webkit-calendar-picker-indicator{opacity:.6}
+/* Pole s našeptáváním (29. 11. 2026): stejné jako .inp, seznam jako popover (.pop) */
+.cmb{position:relative}
+.cmb .cmb-in{padding-right:40px;text-overflow:ellipsis}
+.cmb.has .cmb-in{padding-right:72px}
+.cmb-ar,.cmb-x{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:24px;height:24px;color:var(--n500)}
+.cmb-ar{right:12px;cursor:pointer;transition:transform .15s}
+.cmb.open .cmb-ar{transform:translateY(-50%) rotate(180deg)}
+.cmb-x{right:40px;border:0;background:none;border-radius:8px;cursor:pointer;padding:0}.cmb-x:hover{background:var(--n100);color:var(--n900)}
+.cmb.open .cmb-in{border-color:var(--teal-a)}
+.cmb-pop{position:fixed;z-index:260;background:#fff;border-radius:8px;box-shadow:var(--shadow);padding:8px;max-height:320px;overflow:auto;overscroll-behavior:contain;font:400 14px/20px Poppins;color:var(--n900)}
+.cmb-it{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px;border-radius:8px;cursor:pointer}
+.cmb-it.act{background:var(--n50)}
+.cmb-it .ic{color:var(--teal-a);flex:none;margin-left:auto}
+.cmb-it.none{color:var(--n500)}
+.cmb-t{display:flex;flex-direction:column;min-width:0}.cmb-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmb-sub{font-size:12px;line-height:16px;color:var(--n500)}
+.cmb-it mark{background:none;color:var(--teal-a);font-weight:600}
+.cmb-empty,.cmb-more{padding:8px;color:var(--n500)}
+.cmb-more{font-size:12px;line-height:16px;border-top:1px solid var(--n100);margin-top:4px}
 .k-coq{margin:8px 0;max-width:320px;height:32px}
 .k-co{max-height:200px;overflow:auto;padding:4px 0}
 .field .co-list.k-co label.row[hidden]{display:none}
