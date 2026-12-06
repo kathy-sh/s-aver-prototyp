@@ -254,6 +254,7 @@ table.tbl{width:100%;border-collapse:collapse}
 /* Přehled: úkoly bez zaškrtávátka, To-do list */
 .task-link{cursor:pointer;border-radius:8px}.task-link:hover .t{color:var(--teal-a)}
 .todo{display:flex;align-items:center;gap:16px;padding:4px 0}
+.todo-add{display:flex;gap:8px;margin-top:8px}.todo-add .inp{flex:1;min-width:0}.todo-add .btn{height:40px;flex:none}
 .todo.done span{color:var(--n500);text-decoration:line-through}
 .td-del{color:var(--n500);font-size:16px;opacity:0;width:24px;height:24px}.todo:hover .td-del,.td-del:focus-visible{opacity:1}
 .dash .recent-s{grid-template-columns:repeat(2,minmax(0,1fr))}

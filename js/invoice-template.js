@@ -23,7 +23,7 @@ function iTemplate(i){const o=orgS(),c=contact(i.contact),T=iTot(i),vr=i.vat!=nu
   const ln=a=>a.filter(Boolean).map(x=>`<div>${x}</div>`).join('');
   const party=(lab,name,lines,ids)=>`<div class="ivp-party"><div class="ivp-lab">${lab}</div><div class="ivp-name">${name}</div><div>${ln(lines)}</div>${ids.some(Boolean)?`<div class="ivp-ids">${ln(ids)}</div>`:''}</div>`;
   const logo=pv('org','invLogo',false),note=pv('org','invNote','')||'Děkujeme za spolupráci.';
-  const dates=[['Datum vystavení',i.issued],['Datum splatnosti',i.due],...(vr?[['Datum zdanitelného plnění (DUZP)',i.issued]]:[])];
+  const dates=[['Datum vystavení',i.issued],['Datum splatnosti',i.due],...(vr?[['DUZP',i.issued]]:[])];
   // Položka: název tučně, text za pomlčkou jako popis pod ním (např. „Projekt – úkol“)
   const item=x=>{const k=x.d?-1:String(x.t).indexOf(' – ');const t=k>0?x.t.slice(0,k):x.t,sub=x.d||(k>0?x.t.slice(k+3):'');
     return `<tr><td><div class="ivp-it">${esc(t)}</div>${sub?`<div class="ivp-sub">${esc(sub)}</div>`:''}</td><td class="r">${iNum(x.q)} ${x.u}</td><td class="r">${iKc(x.p)}</td>${vr?`<td class="r">${vr} %</td>`:''}<td class="r">${iKc(x.q*x.p)}</td></tr>`;};
@@ -32,10 +32,12 @@ function iTemplate(i){const o=orgS(),c=contact(i.contact),T=iTot(i),vr=i.vat!=nu
   <header class="ivp-head"><div class="ivp-top"><div class="ivp-from">${logo?`<span class="ivp-mono">${esc(iMono(o.name))}</span>`:''}${esc(o.name||'')}</div><h2 class="ivp-no">Faktura<span>${esc(i.no||'(koncept)')}</span></h2></div><div class="ivp-rule"></div></header>
   <section class="ivp-parties">${party('Dodavatel',esc(o.name||''),[esc(o.street||''),esc(((o.zip||'')+' '+(o.city||'')).trim())],[o.ico?'IČO: '+esc(o.ico):'',o.dic?'DIČ: '+esc(o.dic):''])}
     ${party('Odběratel',c?esc(c.name):'—',[addr?esc(addr.street||''):'',addr?esc(((addr.zip||'')+' '+(addr.city||'')).trim()):''],[c&&c.ico?'IČO: '+esc(c.ico):'',c&&c.dic?'DIČ: '+esc(c.dic):''])}</section>
-  <section class="ivp-dates">${dates.map(([l,d],k)=>`${k?'<i class="ivp-vline"></i>':''}<div class="ivp-date"><div class="ivp-dl">${l}</div><div class="ivp-dv">${d?fmt(d):'—'}</div></div>`).join('')}</section>
+  <section class="ivp-dates">${(()=>{const cell=([l,v])=>`<div class="ivp-date"><div class="ivp-dl">${l}</div><div class="ivp-dv">${v}</div></div>`;
+    // 6. 12. 2026: platební údaje jsou u dat (řádek pod nimi), v bloku platby zůstal jen QR kód
+    const d=dates.map(([l,x])=>[l,x?fmt(x):'—']);while(d.length<3)d.push(['','']);
+    return d.map(cell).join('')+[['Způsob platby','Bankovní převod'],['Číslo účtu',esc(pv('org','invBank','2900123456/2010'))],['Variabilní symbol',vs]].map(cell).join('');})()}</section>
   <table class="ivp-items"><thead><tr><th>Položka</th><th class="r">Množství</th><th class="r">Cena / MJ</th>${vr?'<th class="r">DPH</th>':''}<th class="r">Celkem${vr?' bez DPH':''}</th></tr></thead><tbody>${i.items.map(item).join('')}</tbody></table>
-  <section class="ivp-pay"><div class="ivp-paybox"><div class="ivp-bank"><div class="ivp-lab">Platební údaje</div><div class="ivp-name">Bankovní převod</div>${row('Číslo účtu:',esc(pv('org','invBank','2900123456/2010')))}${row('Variabilní symbol:',vs)}</div>
-    <figure class="ivp-qr">${iQr(vs+T.total)}<figcaption>QR Platba</figcaption></figure></div>
+  <section class="ivp-pay"><figure class="ivp-qr">${iQr(vs+T.total)}<figcaption><b>QR Platba</b>Naskenujte v aplikaci banky</figcaption></figure>
     <i class="ivp-sep"></i>
     <div class="ivp-sum">${vr?row('Základ daně',iKc(T.base))+row(`DPH ${vr} %`,iKc(T.vat))+'<i class="ivp-hline"></i>':''}<div class="ivp-grand"><span>Celkem k úhradě</span><b>${iKc(T.total)}</b></div></div></section>
   <p class="ivp-note">${esc(note)}</p>
