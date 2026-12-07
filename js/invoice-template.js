@@ -12,7 +12,8 @@ const iMono=name=>(String(name||'').replace(/s\.r\.o\.|a\.s\.|z\.s\./g,'').trim(
 const iNum=n=>String(n).replace('.',',');
 
 // Částky na faktuře s haléři (zvyk českých faktur)
-const iKc=n=>(Math.round(n*100)/100).toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' Kč';
+// 7. 12. 2026 jako ve Figmě (1688:143): celé koruny bez „,00“, haléře jen když částka není celá
+const iKc=n=>{const v=Math.round(n*100)/100,d=v%1?2:0;return v.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d})+' Kč';};
 // Šablona 1:1 podle Figmy 1660:55185 (29. 11. 2026). Rozměry, písmo a rozestupy odpovídají rámečku ve Figmě:
 // A4 794 × 1123, okraje 48/48/32, mezi bloky 40. Linky jsou samostatné prvky se zaoblenými konci.
 // Celkem k úhradě je na dvou řádcích (popisek, pod ním částka), aby se vešly i miliony.
